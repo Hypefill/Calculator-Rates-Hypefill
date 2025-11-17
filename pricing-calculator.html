@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>COD Shipping Price Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #020617;
+      --card-bg: #ffffff;
+      --accent: #111827;
+      --accent-soft: #e5e7eb;
+      --accent-light: #f3f4f6;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 18px;
+      --radius-md: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000 100%);
+      color: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 940px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .shell { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      box-shadow:
+        0 18px 45px rgba(0,0,0,0.35),
+        0 0 0 1px rgba(148,163,184,0.35);
+      color: var(--text-main);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      color: #1d4ed8;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.86rem;
+    }
+
+    .field-full { grid-column: 1 / -1; }
+
+    label {
+      font-weight: 600;
+      color: #374151;
+    }
+
+    input, textarea {
+      border-radius: var(--radius-md);
+      border: 1px solid #d1d5db;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      outline: none;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 38px;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px #11182710;
+    }
+
+    textarea { max-height: 110px; }
+
+    .pill {
+      border-radius: 999px;
+      background: #f3f4ff;
+      border: 1px solid #e5e7eb;
+      padding: 5px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: #4b5563;
+      margin-top: 20px;
+    }
+
+    .pill span { font-weight: 600; }
+
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #f9fafb;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover { opacity: 0.96; }
+    button:active { transform: translateY(1px); }
+
+    .error {
+      margin-top: 8px;
+      color: #b91c1c;
+      font-size: 0.8rem;
+    }
+
+    .side-header {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #e5e7eb;
+    }
+
+    .total-box {
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      padding: 16px 16px 14px;
+      color: #f9fafb;
+      margin-bottom: 12px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .total-label {
+      font-size: 0.92rem;
+      opacity: 0.9;
+    }
+
+    .total-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .zone-note {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+
+    .breakdown {
+      border-radius: var(--radius-lg);
+      background: rgba(15,23,42,0.82);
+      padding: 14px 14px 10px;
+      border: 1px solid rgba(148,163,184,0.4);
+      font-size: 0.85rem;
+      backdrop-filter: blur(12px);
+    }
+
+    .breakdown-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      margin: 1px 0;
+      color: #e5e7eb;
+    }
+
+    .row span:first-child { opacity: 0.85; }
+    .row span:last-child { font-variant-numeric: tabular-nums; }
+
+    .note {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: #9ca3af;
+      line-height: 1.45;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.75rem;
+      background: rgba(15,23,42,0.9);
+      padding: 2px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(75,85,99,0.7);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- LEFT: INPUTS -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h1>COD Shipping Price Calculator</h1>
+          <div class="subtitle">
+            Final COD shipping price based on your Excel logic for weight, islands, remote zones, fuel, fulfillment, packaging and management.
+          </div>
+        </div>
+        <div class="tag">ZONE SHEET LOGIC</div>
+      </div>
+
+      <div class="grid">
+        <div class="field field-full">
+          <label for="address">Address (with ZIP / CAP)</label>
+          <textarea id="address" placeholder="e.g. via Novara 17B, Rivoli (TO), 10098"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="weight">Order weight (kg)</label>
+          <input id="weight" type="number" step="0.01" min="0.01" placeholder="1 – 10" />
+        </div>
+
+        <div class="field">
+          <label for="products">Number of products</label>
+          <input id="products" type="number" step="1" min="1" placeholder="e.g. 1, 2, 3…" />
+        </div>
+      </div>
+
+      <div class="pill">
+        Detected zone:
+        <span id="zoneLabel">Standard (no match in Zone sheet)</span>
+      </div>
+
+      <button type="button" onclick="onCalculate()">
+        Calculate final price
+        <span aria-hidden="true">↗</span>
+      </button>
+
+      <div class="error" id="error"></div>
+    </div>
+
+    <!-- RIGHT: OUTPUT -->
+    <div>
+      <div class="side-header">Price breakdown</div>
+
+      <div class="total-box">
+        <div class="total-row">
+          <div class="total-label">Total order price</div>
+          <div class="total-value" id="totalPrice">–</div>
+        </div>
+        <div class="zone-note" id="zoneInfo">Waiting for input…</div>
+      </div>
+
+      <div class="breakdown">
+        <div class="breakdown-title">
+          <span>Transport (core & fuel)</span>
+          <span class="badge">DELIVERY</span>
+        </div>
+        <div class="row">
+          <span>Base transport (by weight)</span>
+          <span id="baseTransport">–</span>
+        </div>
+        <div class="row">
+          <span>COD price</span>
+          <span id="codPrice">–</span>
+        </div>
+        <div class="row">
+          <span>Island surcharge</span>
+          <span id="islandExtra">–</span>
+        </div>
+        <div class="row">
+          <span>Remote area surcharge</span>
+          <span id="remoteExtra">–</span>
+        </div>
+        <div class="row">
+          <span>Fuel surcharge (7.5%)</span>
+          <span id="fuelTax">–</span>
+        </div>
+        <div class="row">
+          <span><strong>Transport incl. fuel</strong></span>
+          <span id="transportWithFuel">–</span>
+        </div>
+      </div>
+
+      <div class="breakdown" style="margin-top: 10px;">
+        <div class="breakdown-title">
+          <span>Logistics & handling</span>
+          <span class="badge">FULFILLMENT</span>
+        </div>
+        <div class="row">
+          <span>Fulfillment per order</span>
+          <span id="fulfillment">–</span>
+        </div>
+        <div class="row">
+          <span>Packaging (if &gt; 1 product)</span>
+          <span id="packaging">–</span>
+        </div>
+        <div class="row">
+          <span>Order management fee</span>
+          <span id="management">–</span>
+        </div>
+      </div>
+
+      <div class="note">
+        Core rates follow your Excel file:
+        <br />
+        <code>C12 = 3.9 (1–5 kg)</code>,
+        <code>C17 = 5.0 (5–10 kg)</code>,
+        <code>D12 = 0.9 (COD)</code>,
+        <code>E12 = 1.0 (islands 1–5 kg)</code>,
+        <code>E17 = 1.6 (islands 5–10 kg)</code>,
+        <code>F12 = 3.6 (remote)</code>,
+        <code>I12 = 0.8 (fulfillment)</code>,
+        <code>K13 = 0.15 (packaging if &gt;1 product)</code>,
+        <code>L12 = 0.30 (management)</code>,
+        plus <code>7.5%</code> fuel surcharge on the transport subtotal.
+        <br />
+        Zone classification uses the <code>Zone</code> sheet (column A prefixes, column B full CAPs).
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========= Excel-based configuration =========
+
+    // Transport (weight bands)
+    const PRICE_1_5_KG = 3.9;  // C12: 1–5 kg
+    const PRICE_5_10_KG = 5.0; // C17: 5–10 kg
+
+    // COD
+    const COD_PRICE = 0.9;     // D12
+
+    // Islands (surcharges)
+    const ISLAND_1_5_KG = 1.0; // E12
+    const ISLAND_5_10_KG = 1.6;// E17
+
+    // Remote zones (surcharge)
+    const REMOTE_SURCHARGE = 3.6; // F12
+
+    // Fulfillment / packaging / management
+    const FULFILLMENT_PRICE = 0.8;  // I12
+    const PACKAGING_EXTRA = 0.15;   // K13 (if products > 1)
+    const MANAGEMENT_FEE = 0.3;     // L12
+
+    // Fuel surcharge
+    const FUEL_RATE = 0.075; // 7.5%
+
+    // ========= Zone sheet mapping =========
+    // Column A (Zone!A:A) = first two digits of CAP for islands
+    const ISLAND_PREFIXES = [
+      "07","08","09","90","91","92","93","94","95","96","97","98"
+    ];
+
+    // Column B (Zone!B:B) = full CAPs for remote zones
+    // Includes codes that may share prefixes with islands (Island + Remote).
+    const REMOTE_CAPS = new Set([
+      // CAPs that also belong to island prefixes (Island + Remote)
+      "00051","00059","02025","03016","03040","04020","04025",
+      "04027","04031","06027","06069","07024",
+
+      // Remaining remote CAPs
+      "07046","09014","10080","13010","13019","13028","13030","13884","13888",
+      "15050","15056","15060",
+      "16032","16039","16046","16048",
+      "17010","17019","17030","17034","17037","17042","17046","17048",
+      "18025",
+      "19020","19025",
+      "20251",
+      "21010",
+      "23010","23020","23023","23029","23030","23031","23041",
+      "24014",
+      "25040","25050","25080",
+      "28862","29031",
+      "30124","30126","30133","30141","30142",
+      "32010","32030","32041",
+      "33014","33020","33040","33080","33090",
+      "38010","38029","38035","38036","38037","38039","38041","38048",
+      "38071","38077","38080","38089","38095",
+      "39010","39011","39016","39020","39021","39024","39026","39027",
+      "39029","39030","39032","39033","39040","39043","39050","39054",
+      "39056","39058",
+      "40025","41045","42035","43025","45010","48013","50034",
+      "51024","51028","53024","53030","56045",
+      "57030","57031","57032","57033","57034","57036","57037","57038","57128",
+      "58012","58044",
+      "59024",
+      "62024","62025","63096",
+      "64010","64020","64030","64031","64033","64037","64042","64043",
+      "65010",
+      "66040",
+      "67013","67020","67030","67049",
+      "71023","71040","71051",
+      "80030","80051","80071","80072","80073","80074","80075","80076","80077",
+      "80079","80081",
+      "82024","82028",
+      "84050",
+      "85046",
+      "86016","86021","86027","86029","86043",
+      "87014","87015","87020","87035","87051","87059","87066","87070","87073",
+      "88822","88823","88825",
+      "89012","89030","89039","89043","89049",
+      "90051",
+      "91017","91023",
+      "92031",
+      "98050","98055"
+    ]);
+
+    // ========= Helper functions =========
+
+    function extractCapFromAddress(address) {
+      if (!address) return "";
+      const match = address.match(/(\d{5})/);
+      return match ? match[1] : "";
+    }
+
+    // New zone logic based on Zone sheet:
+    // A = prefixes of island CAPs (first 2 digits)
+    // B = full remote CAPs
+    // 1) if first 2 digits in A -> Island
+    // 2) if first 2 digits in A AND full CAP in B -> Island + Remote
+    // 3) if full CAP in B but first 2 digits not in A -> Remote
+    // 4) else -> Standard
+    function detectZoneFromCap(cap) {
+      if (!cap) return "standard";
+
+      const prefix2 = cap.slice(0, 2);
+      const isIslandPrefix = ISLAND_PREFIXES.includes(prefix2);
+      const isRemoteCap = REMOTE_CAPS.has(cap);
+
+      if (isIslandPrefix && isRemoteCap) return "island_remote";
+      if (isIslandPrefix) return "island";
+      if (isRemoteCap) return "remote";
+      return "standard";
+    }
+
+    function getBaseTransport(weightKg) {
+      const w = Number(weightKg);
+      if (w <= 0) {
+        throw new Error("Weight must be greater than 0.");
+      }
+      if (w <= 5) return PRICE_1_5_KG;
+      if (w <= 10) return PRICE_5_10_KG;
+      throw new Error("Weight > 10 kg is not defined in the current price table.");
+    }
+
+    function formatMoney(value) {
+      if (value == null || Number.isNaN(value)) return "–";
+      return value.toFixed(2) + " EUR";
+    }
+
+    // ========= Core calculation =========
+
+    function calculateOrderPrice({ address, weightKg, products }) {
+      const weight = Number(weightKg);
+      const productCount = Number(products);
+
+      if (!weight || weight <= 0) {
+        throw new Error("Please enter a valid order weight (> 0).");
+      }
+      if (!productCount || productCount <= 0) {
+        throw new Error("Number of products must be at least 1.");
+      }
+
+      const baseTransport = getBaseTransport(weight);
+
+      const cap = extractCapFromAddress(address);
+      const zoneType = detectZoneFromCap(cap);
+
+      let islandExtra = 0;
+      let remoteExtra = 0;
+
+      // Apply island surcharge when zoneType involves Island
+      if (zoneType === "island" || zoneType === "island_remote") {
+        islandExtra = weight <= 5 ? ISLAND_1_5_KG : ISLAND_5_10_KG;
+      }
+
+      // Apply remote surcharge when zoneType involves Remote
+      if (zoneType === "remote" || zoneType === "island_remote") {
+        remoteExtra = REMOTE_SURCHARGE;
+      }
+
+      const codPrice = COD_PRICE; // COD is always applied in this model
+
+      const transportCore = baseTransport + codPrice + islandExtra + remoteExtra;
+      const fuelTax = transportCore * FUEL_RATE;
+      const transportWithFuel = transportCore + fuelTax;
+
+      const fulfillment = FULFILLMENT_PRICE;
+      const packaging = productCount > 1 ? PACKAGING_EXTRA : 0;
+      const management = MANAGEMENT_FEE;
+
+      const finalPrice =
+        transportWithFuel + fulfillment + packaging + management;
+
+      return {
+        address,
+        cap,
+        weightKg: weight,
+        products: productCount,
+        zoneType,
+
+        baseTransport,
+        codPrice,
+        islandExtra,
+        remoteExtra,
+        transportCore,
+        fuelTax,
+        transportWithFuel,
+
+        fulfillment,
+        packaging,
+        management,
+
+        finalPrice
+      };
+    }
+
+    // ========= UI handler =========
+
+    function onCalculate() {
+      const address = document.getElementById("address").value;
+      const weight = parseFloat(document.getElementById("weight").value);
+      const products = parseInt(document.getElementById("products").value, 10);
+
+      const errorEl = document.getElementById("error");
+      const zoneLabelEl = document.getElementById("zoneLabel");
+      const zoneInfoEl = document.getElementById("zoneInfo");
+
+      const totalEl = document.getElementById("totalPrice");
+      const baseTransportEl = document.getElementById("baseTransport");
+      const codPriceEl = document.getElementById("codPrice");
+      const islandExtraEl = document.getElementById("islandExtra");
+      const remoteExtraEl = document.getElementById("remoteExtra");
+      const fuelTaxEl = document.getElementById("fuelTax");
+      const transportWithFuelEl = document.getElementById("transportWithFuel");
+      const fulfillmentEl = document.getElementById("fulfillment");
+      const packagingEl = document.getElementById("packaging");
+      const managementEl = document.getElementById("management");
+
+      errorEl.textContent = "";
+
+      try {
+        const result = calculateOrderPrice({ address, weightKg: weight, products });
+
+        let zoneHuman;
+        if (result.zoneType === "island_remote") {
+          zoneHuman = "Island + Remote";
+        } else if (result.zoneType === "island") {
+          zoneHuman = "Island";
+        } else if (result.zoneType === "remote") {
+          zoneHuman = "Remote";
+        } else {
+          zoneHuman = "Standard";
+        }
+
+        zoneLabelEl.textContent = `${zoneHuman} zone`;
+
+        const capDisplay = result.cap ? `ZIP/CAP ${result.cap}` : "no CAP detected";
+        zoneInfoEl.textContent =
+          `Zone: ${zoneHuman} · ${capDisplay} · Weight: ${result.weightKg} kg · Products: ${result.products}`;
+
+        totalEl.textContent = formatMoney(result.finalPrice);
+        baseTransportEl.textContent = formatMoney(result.baseTransport);
+        codPriceEl.textContent = formatMoney(result.codPrice);
+        islandExtraEl.textContent = formatMoney(result.islandExtra);
+        remoteExtraEl.textContent = formatMoney(result.remoteExtra);
+        fuelTaxEl.textContent = formatMoney(result.fuelTax);
+        transportWithFuelEl.textContent = formatMoney(result.transportWithFuel);
+        fulfillmentEl.textContent = formatMoney(result.fulfillment);
+        packagingEl.textContent = formatMoney(result.packaging);
+        managementEl.textContent = formatMoney(result.management);
+
+      } catch (err) {
+        totalEl.textContent = "–";
+        baseTransportEl.textContent = "–";
+        codPriceEl.textContent = "–";
+        islandExtraEl.textContent = "–";
+        remoteExtraEl.textContent = "–";
+        fuelTaxEl.textContent = "–";
+        transportWithFuelEl.textContent = "–";
+        fulfillmentEl.textContent = "–";
+        packagingEl.textContent = "–";
+        managementEl.textContent = "–";
+        zoneInfoEl.textContent = "Waiting for valid input…";
+        errorEl.textContent = err.message || "Unexpected error while calculating price.";
+      }
+    }
+  </script>
+</body>
+</html>
